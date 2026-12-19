@@ -751,9 +751,13 @@
         <div class="card-head">
           <div>
             <div class="card-title">📊 12-Task Cross-Agent A/B Benchmark (Theme #8: Do More with Fewer Tokens)</div>
-            <div class="card-desc">Quantifies Naive Context Stuffing vs RelayMesh + Meko hybrid search across 8 engineering domains.</div>
+            <div class="card-desc">Measures exact full-corpus token baseline vs RelayMesh + Meko retrieval across 8 engineering domains (zero artificial floors; optional Live LLM A/B compliance proof).</div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--text);font-size:12px;">
+              <input type="checkbox" id="benchLiveLlmToggle" style="width:auto;" />
+              <span>Run Live LLM A/B Proof (6 tasks)</span>
+            </label>
             <button class="primary" id="runBenchBtn" onclick="runBenchmark()">▶ Run Live 12-Task Benchmark</button>
             <button onclick="copyBenchMarkdown(this)" id="copyBenchBtn" disabled>📋 Copy Markdown</button>
             <button onclick="downloadBenchJson()" id="dlBenchBtn" disabled>⬇ Export JSON</button>
@@ -761,13 +765,14 @@
         </div>
 
         <div id="benchEmptyHint" class="card-desc" style="padding:20px;background:var(--bg-elev);border-radius:11px;border:1px dashed var(--border);">
-          Click <strong>Run Live 12-Task Benchmark</strong> to execute all 12 real multi-agent retrieval tasks against Meko and generate verifiable judge evidence.
+          Click <strong>Run Live 12-Task Benchmark</strong> to execute all 12 real multi-agent retrieval tasks against Meko (and optionally run a live No-Meko vs With-Meko LLM A/B compliance test).
         </div>
 
         <div id="benchResultsWrap" style="display:none;">
+          <div id="benchBackendBadge" style="margin-top:8px;font-size:12px;color:var(--cyan);"></div>
           <div class="kpi-grid" style="margin-top:12px;">
             <div class="kpi-card">
-              <div class="kpi-label">Prompt Token Reduction</div>
+              <div class="kpi-label">Measured Token Reduction</div>
               <div class="kpi-value text-green" id="bReduction">--%</div>
               <div class="kpi-sub" id="bTokensDiff">--</div>
             </div>
@@ -777,19 +782,21 @@
               <div class="kpi-sub">Required engineering invariants hit</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Repeat-Error Rate</div>
+              <div class="kpi-label" id="bThirdLabel">Meko Official Efficiency</div>
               <div class="kpi-value text-purple" id="bRepeat">--</div>
-              <div class="kpi-sub">No Meko → RelayMesh + Meko</div>
+              <div class="kpi-sub" id="bThirdSub">Official Meko token_savings formula</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Avg Hybrid Latency</div>
+              <div class="kpi-label">Avg Retrieval Latency</div>
               <div class="kpi-value text-amber" id="bLatency">-- ms</div>
               <div class="kpi-sub" id="bMonthlySave">Est. monthly savings</div>
             </div>
           </div>
 
+          <div id="liveAbProofWrap" style="display:none;margin-bottom:16px;"></div>
+
           <div class="card" style="background:var(--bg-elev);">
-            <div class="card-title" style="margin-bottom:10px;">Token Spend per Task: Baseline Stuffing (Slate) vs RelayMesh + Meko (Cyan)</div>
+            <div class="card-title" style="margin-bottom:10px;">Token Spend per Task: Actual Full-Corpus Stuffing (Slate) vs RelayMesh + Meko (Cyan)</div>
             <div id="benchChart"></div>
           </div>
 
@@ -799,7 +806,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>ID</th><th>Domain</th><th>Agent</th><th>Baseline</th><th>Meko</th><th>Saved</th><th>Top Score</th><th>Recall</th><th>Latency</th>
+                  <th>ID</th><th>Domain</th><th>Agent</th><th>Full-Corpus</th><th>Meko Injected</th><th>Saved</th><th>Top Score</th><th>Recall</th><th>Latency</th><th>Backend</th>
                 </tr>
               </thead>
               <tbody id="benchTableBody"></tbody>
@@ -844,6 +851,17 @@
           </div>
           <div id="probeOutput" style="margin-top:14px;"></div>
         </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <div>
+            <div class="card-title">☁️ Native Meko Cloud Self-Learning Telemetry (<code class="mono">selflearning_status</code> &amp; <code class="mono">selflearning_query_log</code>)</div>
+            <div class="card-desc">Directly queries official Meko Cloud v3.2.4 self-learning shortfall status &amp; query band telemetry when connected to Meko Cloud Live.</div>
+          </div>
+          <button class="sm cyan" onclick="loadCloudSelfLearning()">↻ Fetch Cloud Self-Learning</button>
+        </div>
+        <div id="cloudSelfLearningBox" class="card-desc">Loading Meko Cloud self-learning status...</div>
       </div>
     </section>
 
@@ -946,7 +964,7 @@
 
           <div class="card">
             <div class="card-title" style="margin-bottom:6px;">📁 Ingest Real Repo Docs / ADRs into Meko KB</div>
-            <div class="card-desc" style="margin-bottom:10px;">Upload any local <code>.md</code>, <code>.py</code>, <code>.sql</code>, <code>.yaml</code>, or <code>.json</code> file (or paste text) — RelayMesh chunks, embeds, and indexes it into FTS5 + vector search immediately.</div>
+            <div class="card-desc" style="margin-bottom:10px;">Upload any local <code>.md</code>, <code>.py</code>, <code>.sql</code>, <code>.yaml</code>, or <code>.json</code> file — RelayMesh chunks and indexes it into the local FTS5 + feature-hashing fallback (semantic vector embeddings run via Meko Cloud).</div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
               <input type="file" id="kbFileInput" accept=".md,.txt,.py,.sql,.json,.yaml,.yml,.ts,.js" style="flex:1;padding:6px;" />
               <button class="cyan sm" onclick="uploadKbFile()">⬆ Ingest File</button>
@@ -1301,7 +1319,7 @@
       fd.append("file", inp.files[0]);
       fd.append("datapack_id", activeDatapackId);
       const status = document.getElementById("kbUploadStatus");
-      status.textContent = "Chunking & indexing into Meko FTS5 + Vector store...";
+      status.textContent = "Chunking & indexing into local FTS5 + feature-hashing fallback...";
       try {
         const res = await fetch("/api/kb/upload-file", { method: "POST", body: fd });
         const data = await res.json();
@@ -1361,58 +1379,85 @@
           body: JSON.stringify({ scenario_id: selectedScenario, datapack_id: activeDatapackId, use_live_llm: useLive })
         });
         const badSteps = BAD_SCENARIO_LOGS[selectedScenario] || BAD_SCENARIO_LOGS["ysql-40001-hotfix"];
+        const bc = liveRes.baseline_comparison || {};
+        const isLiveBaseline = bc.mode === "live_llm_no_meko";
+        const naiveStepTok = Math.round((liveRes.totals.naive_full_corpus_tokens || 12000) / Math.max(1, liveRes.steps.length));
         let goodCumTokens = 0;
+
+        if (isLiveBaseline) {
+          badFeed.innerHTML = `
+            <div class="log-row fail">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+                <span class="badge open">LIVE COLD-START LLM · NO MEKO (${esc(bc.model || "LLM")})</span>
+                <span class="mono text-red" style="font-size:11px;">${(bc.prompt_tokens || 0).toLocaleString()} prompt tok · Full-stuffing alt: ${(bc.naive_stuffing_tokens_total || 0).toLocaleString()} tok</span>
+              </div>
+              <div style="white-space:pre-wrap;font-size:12px;line-height:1.5;margin-bottom:8px;">${esc(bc.response || "")}</div>
+              <div style="font-size:11.5px;color:#fda4af;">
+                <strong>Missed Org-Specific Invariants (${(bc.missed_invariants || []).length}/${(bc.required_invariants || []).length}):</strong>
+                ${(bc.missed_invariants || []).length ? esc(bc.missed_invariants.join(", ")) : "None (all matched)"}
+              </div>
+            </div>
+          `;
+          document.getElementById("badTokenCounter").textContent = `${(bc.naive_stuffing_tokens_total || 0).toLocaleString()} tok (stuffing)`;
+        }
 
         for (let i = 0; i < liveRes.steps.length; i++) {
           const b = badSteps[i];
           const g = liveRes.steps[i];
-          const stepSent = Math.max(380, Math.round((g.token_savings.tokens_sent || 1600) * 0.36));
-          goodCumTokens += stepSent;
+          const stepTok = (g.llm_usage && g.llm_usage.prompt_tokens) ? g.llm_usage.prompt_tokens : (g.injected_tokens_est || 450);
+          goodCumTokens += stepTok;
 
-          // 左屏步进
-          badFeed.insertAdjacentHTML("beforeend", `
-            <div class="log-row ${b.fail ? 'fail' : ''}">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                ${agentBadge(b.agent)}
-                <span class="mono text-red" style="font-size:11px;">${b.tokens.toLocaleString()} tok</span>
+          // 离线模式下诚实标明为 Offline Simulation，使用真实 Datapack 全量基线推算
+          if (!isLiveBaseline) {
+            const simCum = naiveStepTok * (i + 1);
+            badFeed.insertAdjacentHTML("beforeend", `
+              <div class="log-row ${b.fail ? 'fail' : ''}">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <div style="display:flex;gap:5px;align-items:center;">${agentBadge(b.agent)}<span class="badge neutral">SIMULATION</span></div>
+                  <span class="mono text-red" style="font-size:11px;">${simCum.toLocaleString()} tok</span>
+                </div>
+                <div>${esc(b.text)}</div>
               </div>
-              <div>${esc(b.text)}</div>
-            </div>
-          `);
-          document.getElementById("badTokenCounter").textContent = `${b.tokens.toLocaleString()} tok`;
+            `);
+            document.getElementById("badTokenCounter").textContent = `${simCum.toLocaleString()} tok`;
+          }
 
-          // 右屏步进（真实 Meko 返回）
+          // 右屏步进（真实 Meko 返回，零系数魔改）
           goodFeed.insertAdjacentHTML("beforeend", `
             <div class="log-row ${i === liveRes.steps.length - 1 ? 'win' : ''}">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
                 <div style="display:flex;gap:5px;align-items:center;">
                   ${agentBadge(g.agent_id)}
+                  ${g.cloud_verified ? '<span class="badge promoted">☁ CLOUD</span>' : '<span class="badge neutral">LOCAL</span>'}
                   ${g.promoted_to_shared_kb ? '<span class="badge promoted">★ PROMOTED</span>' : ''}
                   ${g.artifact ? '<span class="badge cursor">📄 ARTIFACT</span>' : ''}
                 </div>
-                <span class="mono text-green" style="font-size:11px;">score ${g.top_score} · ${g.elapsed_ms}ms</span>
+                <span class="mono text-green" style="font-size:11px;">${stepTok} tok · score ${g.top_score} · ${g.elapsed_ms}ms</span>
               </div>
               <div>${esc(g.summary)}</div>
             </div>
           `);
           document.getElementById("goodTokenCounter").textContent = `${goodCumTokens.toLocaleString()} tok`;
-          document.getElementById("goodSavedHint").textContent = `-${liveRes.totals.saved_pct}% vs baseline`;
+          document.getElementById("goodSavedHint").textContent = `-${liveRes.totals.measured_reduction_pct}% vs full-corpus`;
 
           if (i === liveRes.steps.length - 1) {
             badArena.classList.add("alert-shake");
             goodArena.classList.add("win-glow");
           }
-          await sleep(620);
+          await sleep(isLiveBaseline ? 260 : 520);
         }
 
-        const badFinal = badSteps[badSteps.length - 1].tokens;
-        const pctDrop = Math.round(((badFinal - goodCumTokens) / badFinal) * 1000) / 10;
+        const naiveTotal = liveRes.totals.naive_full_corpus_tokens || (naiveStepTok * liveRes.steps.length);
+        const pctDrop = liveRes.totals.measured_reduction_pct ?? 0;
+        const missedTxt = isLiveBaseline
+          ? `Live No-Meko LLM missed ${(bc.missed_invariants || []).length}/${(bc.required_invariants || []).length} org invariants`
+          : `Offline simulation (check 'Use Live LLM' for live unscripted A/B)`;
         document.getElementById("verdictHeadline").textContent =
-          `✅ Meko Collective Brain Wins: ${badFinal.toLocaleString()} → ${goodCumTokens.toLocaleString()} tokens (-${pctDrop}%) · 0 Repeat Bugs`;
+          `✅ Meko Collective Brain: ${naiveTotal.toLocaleString()} → ${goodCumTokens.toLocaleString()} tokens (-${pctDrop}%) · ${missedTxt}`;
         document.getElementById("verdictSub").textContent =
-          `Real Meko MCP session ${liveRes.conversation_id.slice(0,12)} · Engine: ${liveRes.llm_model} · Official Meko Efficiency: ${liveRes.totals.saved_pct}% saved across 4 heterogeneous coding agents.`;
+          `Session ${liveRes.conversation_id.slice(0,12)} · Engine: ${liveRes.llm_model} · Cloud-verified steps: ${liveRes.cloud_verified_steps}/${liveRes.steps.length} · Official Meko Formula: ${liveRes.totals.saved_pct}% saved.`;
         verdict.classList.add("show");
-        showToast(`Battle finished! Meko cut tokens by ${pctDrop}% with zero repeat incidents.`);
+        showToast(`Handoff complete: -${pctDrop}% vs full-corpus stuffing (${liveRes.cloud_verified_steps}/4 cloud-verified).`);
         await refreshAll();
       } catch (e) {
         showToast("Battle error: " + e.message);
@@ -1659,9 +1704,14 @@
     /* ---------------- 12 题 A/B 基准实验室 ---------------- */
     async function runBenchmark() {
       const btn = document.getElementById("runBenchBtn");
-      btn.disabled = true; btn.textContent = "⏳ Running 12 Tasks...";
+      const liveAb = document.getElementById("benchLiveLlmToggle").checked;
+      btn.disabled = true;
+      btn.textContent = liveAb ? "⏳ Running 12 Tasks + Live LLM A/B..." : "⏳ Running 12 Tasks...";
       try {
-        const data = await api(`/api/benchmark/run${dpQuery()}`, { method: "POST" });
+        const data = await api("/api/benchmark/run", {
+          method: "POST",
+          body: JSON.stringify({ datapack_id: activeDatapackId, run_live_llm_ab: liveAb })
+        });
         lastBenchData = data;
         const s = data.summary;
         document.getElementById("benchEmptyHint").style.display = "none";
@@ -1669,12 +1719,51 @@
         document.getElementById("copyBenchBtn").disabled = false;
         document.getElementById("dlBenchBtn").disabled = false;
 
+        document.getElementById("benchBackendBadge").innerHTML =
+          `<span class="badge ${s.cloud_verified_calls > 0 ? 'promoted' : 'neutral'}">${esc(s.meko_backend)}</span> ` +
+          `<span class="mono" style="color:var(--muted);margin-left:8px;">Actual corpus: ${s.raw_corpus_chars.toLocaleString()} chars (~${s.baseline_tokens_per_call.toLocaleString()} tok/call full-stuffing baseline, zero artificial floor)</span>`;
+
         animateNumber(document.getElementById("bReduction"), s.token_reduction_pct, "%");
         document.getElementById("bTokensDiff").textContent = `${s.baseline_total_tokens.toLocaleString()} → ${s.meko_total_tokens.toLocaleString()} tokens`;
         animateNumber(document.getElementById("bRecall"), s.recall_at_3_pct, "%");
-        document.getElementById("bRepeat").textContent = `${s.baseline_repeat_error_rate_pct}% → ${s.meko_repeat_error_rate_pct}%`;
+
+        const ab = s.live_llm_ab || {};
+        if (ab.executed) {
+          document.getElementById("bThirdLabel").textContent = `Live LLM Compliance (${ab.model})`;
+          document.getElementById("bRepeat").textContent = `${ab.no_meko_compliance_pct}% → ${ab.with_meko_compliance_pct}%`;
+          document.getElementById("bThirdSub").textContent = `Real A/B across ${ab.tasks_tested} tasks (avg ${ab.avg_with_meko_prompt_tokens} prompt tok)`;
+          document.getElementById("liveAbProofWrap").style.display = "block";
+          document.getElementById("liveAbProofWrap").innerHTML = `
+            <div class="card" style="background:var(--bg-elev);border-color:rgba(16,185,129,0.4);">
+              <div class="card-title" style="margin-bottom:8px;">🧪 Live LLM A/B Compliance Proof (${esc(ab.model)} · Real Provider Tokens Tracked in Meko)</div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead><tr><th>ID</th><th>Domain</th><th>Required Org Invariants</th><th>No-Meko LLM</th><th>With-Meko LLM</th><th>With-Meko Prompt Tok</th></tr></thead>
+                  <tbody>
+                    ${(ab.rows || []).map(r => `
+                      <tr>
+                        <td class="mono">${esc(r.id)}</td>
+                        <td>${esc(r.domain)}</td>
+                        <td class="mono" style="font-size:11px;">${esc(r.required_invariants.join(", "))}</td>
+                        <td>${r.no_meko_passed ? '<span class="badge promoted">PASS</span>' : '<span class="badge open">MISS</span>'} <span class="mono" style="font-size:11px;">(${r.no_meko_matched.length}/${r.required_invariants.length})</span></td>
+                        <td>${r.with_meko_passed ? '<span class="badge promoted">PASS</span>' : '<span class="badge open">MISS</span>'} <span class="mono" style="font-size:11px;">(${r.with_meko_matched.length}/${r.required_invariants.length})</span></td>
+                        <td class="mono text-cyan">${r.with_meko_prompt_tokens}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        } else {
+          document.getElementById("bThirdLabel").textContent = "Meko Official Efficiency";
+          document.getElementById("bRepeat").textContent = `${s.official_meko_formula_saved_pct}%`;
+          document.getElementById("bThirdSub").textContent = "Check 'Run Live LLM A/B Proof' for live compliance scoring";
+          document.getElementById("liveAbProofWrap").style.display = "none";
+        }
+
         animateNumber(document.getElementById("bLatency"), s.avg_latency_ms, " ms");
-        document.getElementById("bMonthlySave").textContent = `~$${s.est_monthly_usd_saved_per_team}/mo saved (@1k queries/day)`;
+        document.getElementById("bMonthlySave").textContent = `~$${s.est_monthly_usd_saved_per_team}/mo est. (@1k queries/day)`;
 
         renderBenchChart(data.rows);
         if (s.model_roi && s.model_roi.length) {
@@ -1698,6 +1787,7 @@
             <td class="mono">${r.top_score}</td>
             <td>${r.recall_passed ? '<span class="badge promoted">PASS</span>' : '<span class="badge open">MISS</span>'}</td>
             <td class="mono">${r.latency_ms} ms</td>
+            <td>${r.cloud_verified ? '<span class="badge promoted">☁ Cloud</span>' : '<span class="badge neutral">Local</span>'}</td>
           </tr>
         `).join("");
         showToast(`Benchmark complete: ${s.token_reduction_pct}% token reduction · ${s.recall_at_3_pct}% Recall@3!`);
@@ -1765,7 +1855,38 @@
     }
 
     /* ---------------- Context Gaps ---------------- */
+    async function loadCloudSelfLearning() {
+      const box = document.getElementById("cloudSelfLearningBox");
+      if (!box) return;
+      try {
+        const res = await api("/api/meko/selflearning");
+        if (!res.connected) {
+          box.innerHTML = `<span class="badge neutral">LOCAL FALLBACK MODE</span> Switch to <strong>Meko Cloud Live</strong> in Settings to pull live <code>selflearning_status</code> &amp; <code>selflearning_query_log</code> telemetry from <code>mcp.mekodata.ai</code>.`;
+          return;
+        }
+        box.innerHTML = `
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+            <span class="badge promoted">☁ MEKO CLOUD LIVE</span>
+            <span class="mono" style="font-size:11.5px;color:var(--cyan);">Datapack: ${esc(res.cloud_datapack_id || "default")}</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">selflearning_status (14d)</div>
+              <pre style="max-height:170px;overflow:auto;">${esc(JSON.stringify(res.status, null, 2))}</pre>
+            </div>
+            <div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">selflearning_query_log (7d)</div>
+              <pre style="max-height:170px;overflow:auto;">${esc(JSON.stringify(res.query_log, null, 2))}</pre>
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        box.innerHTML = `<span class="text-amber">Cloud self-learning fetch warning: ${esc(e.message)}</span>`;
+      }
+    }
+
     async function loadGaps() {
+      loadCloudSelfLearning();
       const data = await api(`/api/gaps${dpQuery()}`);
       const wrap = document.getElementById("gapsList");
       if (!data.gaps.length) {
@@ -2072,6 +2193,7 @@
           })
         });
         const isBlocked = res.verdict === "BLOCKED";
+        const isLlmEngine = String(res.review_engine || "").startsWith("meko_memory_llm");
         const box = document.getElementById("prGuardResultBox");
         box.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
@@ -2082,18 +2204,15 @@
               ${res.total_findings} findings (${res.critical_count} critical) · Saved ${res.saved_pct}% · ${res.elapsed_ms}ms
             </span>
           </div>
-          ${isBlocked ? `
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:11.5px;">
-              <div style="padding:8px 10px;border-radius:8px;background:rgba(148,163,184,0.08);border:1px solid var(--border);">
-                <div class="mono" style="color:var(--muted);font-weight:700;">STANDARD LINTER (NO MEKO)</div>
-                <div style="color:#fda4af;margin-top:2px;">⚠ 0 org-specific invariants caught — valid syntax, merges straight to prod!</div>
-              </div>
-              <div style="padding:8px 10px;border-radius:8px;background:var(--green-soft);border:1px solid rgba(16,185,129,0.4);">
-                <div class="mono text-green" style="font-weight:700;">RELAYMESH + MEKO GUARD</div>
-                <div style="color:#d1fae5;margin-top:2px;">🛡 Caught ${res.total_findings} private team/incident rules from shared Datapack!</div>
-              </div>
-            </div>
-          ` : ""}
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:11.5px;">
+            <span class="badge ${isLlmEngine ? 'promoted' : 'claude'}">Engine: ${esc(res.review_engine || "offline_rule_fallback")}</span>
+            <span class="badge ${res.cloud_verified ? 'promoted' : 'neutral'}">${res.cloud_verified ? '☁ Meko Cloud Verified' : 'Local Fallback Engine'}</span>
+            <span class="mono" style="color:var(--muted);">Pre-retrieved ${res.retrieved_context_count || 0} Meko items</span>
+            ${res.llm_usage ? `<span class="mono text-cyan">LLM tokens: ${res.llm_usage.prompt_tokens} in / ${res.llm_usage.completion_tokens} out</span>` : ""}
+          </div>
+          <div style="padding:7px 10px;border-radius:8px;background:rgba(34,211,238,0.06);border:1px solid var(--border);margin-bottom:12px;font-size:11.5px;">
+            <strong class="text-cyan">Step 1 · Dynamic Meko Query:</strong> <code class="mono">${esc(res.meko_query || "")}</code>
+          </div>
           ${res.findings.map(f => `
             <div class="step-card" style="border-left-color:${f.severity === 'CRITICAL' ? 'var(--red)' : 'var(--amber)'};">
               <div class="step-meta">

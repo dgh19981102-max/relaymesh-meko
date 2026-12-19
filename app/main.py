@@ -107,7 +107,17 @@ class PRGuardReq(BaseModel):
     filename: str = "services/checkout/ledger.py"
     author_agent: str = "cursor-agent"
     diff: str
-    use_live_llm: bool = False
+    use_live_llm: bool = True
+
+
+class BenchmarkRunReq(BaseModel):
+    datapack_id: str = ""
+    run_live_llm_ab: bool = False
+
+
+class SelfLearningVerifyReq(BaseModel):
+    log_id: str = ""
+    test_prompt_id: str = ""
 
 
 class ConflictCheckReq(BaseModel):
@@ -222,9 +232,26 @@ async def api_test_meko() -> dict[str, Any]:
     return await gateway.test_connection()
 
 
+@app.get("/api/meko/selflearning")
+async def api_meko_selflearning() -> dict[str, Any]:
+    """原生调用官方 Meko Cloud 的 selflearning_status 与 selflearning_query_log。"""
+    return await gateway.fetch_cloud_selflearning()
+
+
+@app.post("/api/meko/selflearning/verify")
+async def api_meko_selflearning_verify(req: SelfLearningVerifyReq) -> dict[str, Any]:
+    """原生调用官方 Meko Cloud 的 selflearning_verify 闭环验证知识缺口修复。"""
+    if not req.log_id and not req.test_prompt_id:
+        raise HTTPException(status_code=400, detail="Either log_id or test_prompt_id is required")
+    return await gateway.call_tool(
+        "selflearning_verify",
+        {"log_id": req.log_id, "test_prompt_id": req.test_prompt_id},
+    )
+
+
 @app.post("/api/meko/sync-to-cloud")
-async def api_sync_to_cloud(datapack_id: str = "") -> dict[str, Any]:
-    """将当前本地 Datapack 的所有活跃记忆一键同步推送至已连接的官方 Meko Cloud / 本机 Meko Server。"""
+async def api_sync_to_cloud(datapack_id: str = "", include_kb: bool = True) -> dict[str, Any]:
+    """将当前本地 Datapack 的活跃记忆与 ADR 知识库切片一键同步并晋升至官方 Meko Cloud。"""
     remote = gateway._get_remote()
     if remote is None:
         raise HTTPException(
@@ -239,7 +266,6 @@ async def api_sync_to_cloud(datapack_id: str = "") -> dict[str, Any]:
         try:
             dps = await remote.call_tool("datapack_list", {"conversation_id": conv_id, "limit": 20})
             if isinstance(dps, list) and dps:
-                # 优先复用名为 relaymesh 的云端 datapack，否则使用默认第一个
                 chosen = next((d for d in dps if "relaymesh" in str(d.get("datapack_name", "")).lower()), dps[0])
                 config.meko_datapack_id = str(chosen.get("datapack_id", ""))
             else:
@@ -259,43 +285,67 @@ async def api_sync_to_cloud(datapack_id: str = "") -> dict[str, Any]:
     mems = engine.memory_get_all(datapack_id=dp_id, limit=50)["memories"]
     synced = 0
     promoted = 0
+    kb_synced = 0
     errors: list[str] = []
+
+    async def _push_and_promote(text: str, agent_id: str, meta: dict[str, Any], do_promote: bool) -> bool:
+        nonlocal synced, promoted
+        args = await gateway._adapt_args_for_cloud(
+            remote,
+            "memory_add",
+            {"text": text, "agent_id": agent_id, "metadata": meta},
+        )
+        res = await remote.call_tool("memory_add", args)
+        if isinstance(res, dict) and res.get("error"):
+            errors.append(f"{res.get('error')}: {res.get('detail', '')}")
+            return False
+        synced += 1
+        if do_promote and isinstance(res, dict):
+            mid = (res.get("results") or [{}])[0].get("id")
+            if mid:
+                p_args = await gateway._adapt_args_for_cloud(
+                    remote,
+                    "memory_promote",
+                    {"memory_ids": [mid], "agent_id": agent_id},
+                )
+                p_res = await remote.call_tool("memory_promote", p_args)
+                if not (isinstance(p_res, dict) and p_res.get("error")):
+                    promoted += 1
+        return True
+
     for m in mems:
         if (m.get("metadata") or {}).get("status") == "superseded":
             continue
         try:
-            args = await gateway._adapt_args_for_cloud(
-                remote,
-                "memory_add",
-                {
-                    "text": m["data"],
-                    "agent_id": m["agent_id"],
-                    "metadata": m.get("metadata") or {},
-                },
-            )
-            res = await remote.call_tool("memory_add", args)
-            if isinstance(res, dict) and res.get("error"):
-                errors.append(f"{res.get('error')}: {res.get('detail', '')}")
-                continue
-            synced += 1
-            if m.get("promoted") and isinstance(res, dict):
-                mid = (res.get("results") or [{}])[0].get("id")
-                if mid:
-                    p_args = await gateway._adapt_args_for_cloud(
-                        remote,
-                        "memory_promote",
-                        {"memory_ids": [mid], "agent_id": m["agent_id"]},
-                    )
-                    p_res = await remote.call_tool("memory_promote", p_args)
-                    if not (isinstance(p_res, dict) and p_res.get("error")):
-                        promoted += 1
+            await _push_and_promote(m["data"], m["agent_id"], m.get("metadata") or {}, bool(m.get("promoted")))
         except Exception as exc:
             errors.append(str(exc)[:180])
+
+    if include_kb:
+        # 通过 Meko Cloud 官方 knowledgebase_upload_document (S3 Presigned POST) 直接上传完整 ADR 文档到云端共享知识库
+        kb_by_file: dict[str, list[str]] = {}
+        for ch in engine.list_kb_chunks(dp_id):
+            fn = ch.get("filename", "ADR.md")
+            if fn.startswith("promoted:"):
+                continue
+            kb_by_file.setdefault(fn, []).append(ch.get("chunk_text", ""))
+        for fn, parts in kb_by_file.items():
+            full_bytes = "\n\n".join(parts).encode("utf-8")
+            try:
+                up_res = await gateway.upload_document_to_cloud_kb(fn, full_bytes)
+                if up_res.get("uploaded"):
+                    kb_synced += 1
+                else:
+                    errors.append(f"KB upload {fn}: {up_res.get('reason', 'failed')}")
+            except Exception as exc:
+                errors.append(str(exc)[:180])
+
     return {
         "cloud_datapack_id": config.meko_datapack_id,
         "cloud_conversation_id": conv_id,
         "synced_memories": synced,
         "promoted_memories": promoted,
+        "kb_docs_synced": kb_synced,
         "errors": errors[:5],
     }
 
@@ -422,12 +472,18 @@ async def api_kb_upload_file(file: UploadFile = File(...), datapack_id: str = Fo
     if not raw or len(raw) > 2 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="File must be non-empty and under 2 MB")
     text = raw.decode("utf-8", errors="replace")
-    return engine.kb_add_document(
+    local_res = engine.kb_add_document(
         file.filename or "uploaded_doc.md",
         text,
         datapack_id=dp_id,
         metadata={"source": "file-upload", "size_bytes": len(raw)},
     )
+    if config.meko_mode != "local_engine":
+        try:
+            local_res["cloud_kb_upload"] = await gateway.upload_document_to_cloud_kb(file.filename or "uploaded_doc.md", raw)
+        except Exception as exc:
+            local_res["cloud_kb_upload"] = {"uploaded": False, "error": str(exc)[:160]}
+    return local_res
 
 
 @app.post("/api/context/search")
@@ -505,12 +561,17 @@ async def api_graph(datapack_id: str = "") -> dict[str, Any]:
 
 
 # ------------------------------------------------------------------
-# 12 题 A/B 省 Token 与零复发踩坑基准实验室
+# 12 题 A/B 省 Token 与可选真 LLM 合规基准实验室
 # ------------------------------------------------------------------
 @app.post("/api/benchmark/run")
-async def api_benchmark_run(datapack_id: str = "") -> dict[str, Any]:
-    dp_id = datapack_id or engine.get_default_datapack_id()
-    return run_ab_benchmark(engine, dp_id)
+async def api_benchmark_run(
+    datapack_id: str = "",
+    run_live_llm_ab: bool = False,
+    req: BenchmarkRunReq | None = None,
+) -> dict[str, Any]:
+    dp_id = (req.datapack_id if req and req.datapack_id else datapack_id) or engine.get_default_datapack_id()
+    live_ab = bool((req.run_live_llm_ab if req else False) or run_live_llm_ab)
+    return await run_ab_benchmark(gateway, dp_id, run_live_llm_ab=live_ab)
 
 
 # ------------------------------------------------------------------

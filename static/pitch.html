@@ -81,7 +81,7 @@
     }
     .box h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
     .box p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
-    .stat-num { font-family: var(--mono); font-size: 40px; font-weight: 900; margin: 6px 0; }
+    .stat-num { font-family: var(--mono); font-size: 38px; font-weight: 900; margin: 6px 0; }
     .mono { font-family: var(--mono); }
     .green { color: var(--green); }
     .cyan { color: var(--cyan); }
@@ -98,13 +98,13 @@
       padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(124,92,255,0.45);
       background: rgba(124,92,255,0.16); color: #ddd6fe; margin-right: 8px;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 12px; }
-    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
     pre {
       background: #03060d; border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px; font-family: var(--mono); font-size: 12px; color: #86efac;
-      line-height: 1.55; margin-top: 10px;
+      padding: 13px; font-family: var(--mono); font-size: 11.5px; color: #86efac;
+      line-height: 1.52; margin-top: 10px;
     }
 
     @media print {
@@ -117,7 +117,7 @@
 </head>
 <body>
   <div class="toolbar">
-    <span class="mono" style="font-size:12px;color:#cbd5e1;">RelayMesh Pitch Deck (6 Slides)</span>
+    <span class="mono" style="font-size:12px;color:#cbd5e1;">RelayMesh Pitch Deck (6 Slides · Cloud-Verified)</span>
     <button onclick="window.print()">🖨 Print / Export PDF</button>
     <a href="/">← Back to Live App</a>
   </div>
@@ -129,7 +129,7 @@
         <div class="eyebrow">ContextCon: Remember Everything · HackerEarth × YugabyteDB</div>
         <h1>RelayMesh</h1>
         <h2 style="font-size:28px;color:#e2e8f0;margin-bottom:18px;">One Agent Learns. Every Agent Remembers.</h2>
-        <p class="lead">A governed cross-agent shared memory studio, real-time PR outage guard, 2-minute decision trace inspector, and token-efficiency lab built natively on <strong>YugabyteDB Meko</strong>.</p>
+        <p class="lead">A governed cross-agent shared memory studio, memory-driven PR outage guard, 2-minute decision trace inspector, and reproducible A/B efficiency lab built natively on <strong>YugabyteDB Meko Cloud v3.2.4</strong>.</p>
         <div style="margin-top:26px;">
           <span class="pill">Theme #1: One Memory, Every Coding Agent</span>
           <span class="pill">Theme #7: Show Your Work (2-Min Trace)</span>
@@ -145,7 +145,7 @@
     </div>
     <div class="footer">
       <span>Team: <strong>Petter AI Studio</strong></span>
-      <span class="mono">Powered by YugabyteDB Meko · Streamable HTTP /mcp</span>
+      <span class="mono">Verified Live on YugabyteDB Meko Cloud (MCP v3.2.4 · 49 Tools)</span>
       <span>Slide 1 / 6</span>
     </div>
   </section>
@@ -155,19 +155,19 @@
     <div>
       <div class="eyebrow">01 · The Multi-Agent Fragmentation Crisis</div>
       <h2>Why Heterogeneous Coding Agents Keep Breaking Production</h2>
-      <p class="lead">Modern teams combine Claude Code, Cursor, Gemini, and Codex daily — yet each tool starts every session completely amnesiac.</p>
+      <p class="lead">Modern teams combine Claude Code, Cursor, Gemini, and Codex daily — yet each tool starts every session completely amnesiac about org-specific postmortems and ADRs.</p>
       <div class="grid-3">
         <div class="box" style="border-top:3px solid var(--red);">
           <h3 class="red">1. Cross-Agent Amnesia</h3>
-          <p>Claude Code diagnoses a YugabyteDB <code class="mono">SQLSTATE 40001</code> duplicate-debit bug today. Tomorrow, Cursor opens a new window and ships the exact same missing <code class="mono">idempotency_key</code> bug.</p>
+          <p>In our live A/B test, a cold-start flagship LLM (<code class="mono">Qwen3.8-Max</code>) missed <strong>100% (5/5)</strong> of private org invariants — omitting <code class="mono">payment_idempotency_keys</code>, <code class="mono">SECURITY_TOKEN_REUSE</code>, and <code class="mono">sleep 8</code>.</p>
         </div>
         <div class="box" style="border-top:3px solid var(--amber);">
           <h3 class="amber">2. Naive Context Stuffing</h3>
-          <p>Engineers dump 12K–20K tokens of ADRs and logs into every prompt. Bills skyrocket while attention dilutes and critical invariants still get missed.</p>
+          <p>Stuffing full project ADRs and history into every prompt bloats input tokens by 5x–7x per handoff, driving up API costs while diluting attention on critical rules.</p>
         </div>
         <div class="box" style="border-top:3px solid var(--purple);">
           <h3 class="purple">3. Policy Drift &amp; Black Boxes</h3>
-          <p>Contradictory memories silently coexist across agents. When an agent introduces a security flaw, nobody can audit which memory it read in under 2 minutes.</p>
+          <p>Contradictory memories silently coexist across agents. When an agent introduces a security or DB flaw, engineers cannot audit which memory it read in under 2 minutes.</p>
         </div>
       </div>
     </div>
@@ -182,22 +182,23 @@
   <section class="slide">
     <div>
       <div class="eyebrow">02 · Deep Native Meko Architecture (30% Judging Core)</div>
-      <h2>Every Meko Governance Primitive, Unified &amp; Observable</h2>
+      <h2>Full Cloud-Native Meko MCP Integration + Instant Offline Fallback</h2>
       <div class="grid-2">
         <div class="box">
-          <h3 class="cyan">Dual-Mode Streamable HTTP MCP</h3>
-          <p>Connects directly to <strong>Meko Cloud</strong> (<code class="mono">https://mcp.mekodata.ai/mcp</code>) or local Meko (<code class="mono">:7777/mcp</code>), plus ships a zero-config Meko-compatible SQLite FTS5 + hybrid vector engine so judges can test in 3 seconds.</p>
+          <h3 class="cyan">Cloud-First Streamable HTTP MCP</h3>
+          <p>Connects directly to <strong>Meko Cloud</strong> (<code class="mono">https://mcp.mekodata.ai/mcp</code>, 49 tools) and renders live cloud semantic results directly — plus ships a transparent SQLite FTS5 + feature-hashing local fallback for zero-key evaluation.</p>
           <pre>Claude Code ─┐
-Cursor IDE  ─┼─► POST /mcp ─► YugabyteDB Meko
-Gemini CLI  ─┤   context_search · memory_add
-Codex CLI   ─┘   memory_promote · artifact_put</pre>
+Cursor IDE  ─┼─► POST /mcp ─► YugabyteDB Meko Cloud
+Gemini CLI  ─┤   context_search · memory_add · memory_promote
+Codex CLI   ─┘   knowledgebase_upload_document (S3) · artifact_put
+                 track_token_usage · selflearning_status / verify</pre>
         </div>
         <div class="box">
           <h3 class="green">4 Signature Governance Loops</h3>
-          <p style="margin-bottom:10px;"><strong>1. Private → Collective Promotion:</strong> Verified agent discoveries graduate into Shared KB via <code class="mono">memory_promote</code>.</p>
-          <p style="margin-bottom:10px;"><strong>2. Context Gaps Self-Healing:</strong> Weak (&lt;0.75) or empty searches trigger pulsing red nodes; one-click <em>Teach</em> heals &amp; re-verifies score.</p>
-          <p style="margin-bottom:10px;"><strong>3. Conflict Detection &amp; Supersede:</strong> Detects policy polarity / threshold drift across agents and cleanly supersedes stale KB chunks.</p>
-          <p><strong>4. 2-Min Decision Trace + Live MCP Wire:</strong> Full call_log waterfall + raw JSON-RPC 2.0 frame capture.</p>
+          <p style="margin-bottom:10px;"><strong>1. Official S3 KB + Memory Promotion:</strong> Uploads ADRs via <code class="mono">knowledgebase_upload_document</code> (S3 Presigned POST <code class="mono">HTTP 204</code>) and promotes verified fixes via <code class="mono">memory_promote</code>.</p>
+          <p style="margin-bottom:10px;"><strong>2. Native Cloud Self-Learning:</strong> Surfaces real <code class="mono">selflearning_status</code> &amp; <code class="mono">selflearning_query_log</code> shortfalls alongside interactive Context Gap teaching.</p>
+          <p style="margin-bottom:10px;"><strong>3. Conflict Detection &amp; Supersede:</strong> Flags policy polarity / threshold drift across agents and cleanly supersedes stale KB chunks.</p>
+          <p><strong>4. 2-Min Decision Trace + Token Telemetry:</strong> Logs live JSON-RPC frames and reports real LLM prompt/completion tokens via <code class="mono">track_token_usage</code>.</p>
         </div>
       </div>
     </div>
@@ -212,29 +213,30 @@ Codex CLI   ─┘   memory_promote · artifact_put</pre>
   <section class="slide">
     <div>
       <div class="eyebrow">03 · Production Workflows Judges Remember</div>
-      <h2>From Interactive Showdown to Real CI/CD PR Gating</h2>
+      <h2>Memory-Driven Live LLM PR Guard &amp; Real No-Meko Showdown</h2>
       <div class="grid-3">
         <div class="box">
-          <h3 class="purple">⚡ 15s Split-Screen Battle</h3>
-          <p>Side-by-side live theater: Left screen burns 16.8K tokens and repeats INC-412; right screen runs live Meko MCP across 4 agents — <strong>-95% tokens, 0 repeat outages</strong>.</p>
+          <h3 class="purple">⚡ Live Split-Screen Battle</h3>
+          <p>Left pane runs a genuine cold-start <strong>No-Meko LLM</strong> (missed 4/4 invariants); right pane executes 4 cloud-verified Meko handoffs cutting prompt tokens <strong>9,832 → 1,397 (-85.8%)</strong>.</p>
         </div>
         <div class="box">
-          <h3 class="red">🛡 Meko PR Guard (CI-Ready)</h3>
-          <p>Scans any PR diff against shared Meko invariants, blocks merge line-by-line (e.g., <code class="mono">yb_read_from_followers</code>, <code class="mono">HS256</code>, non-concurrent index), cites exact Meko memory, and outputs a Safe Patch.</p>
+          <h3 class="red">🛡 Memory-Driven PR Guard</h3>
+          <p>Queries Meko <code class="mono">context_search</code> first (7 cloud items), then feeds diff + memories to a live LLM (<code class="mono">meko_memory_llm</code>) to block PRs and output a Safe Patch (offline fallback clearly labeled).</p>
         </div>
         <div class="box">
           <h3 class="green">🧠 Live Memory Brain</h3>
-          <p>Interactive SVG neural graph of Agents, Promoted KB, Private Memories &amp; pulsing Context Gaps. Click a red gap → heal it live → watch the node turn glowing emerald.</p>
+          <p>Interactive SVG neural graph of Agents, Promoted KB, Private Memories &amp; pulsing Context Gaps. Click a red gap → teach Meko → watch it heal live.</p>
         </div>
       </div>
-      <pre>$ python relaymesh_cli.py guard --file services/checkout/ledger.py --diff-file pr419.diff
-[RelayMesh PR Guard] Verdict: BLOCKED | Findings: 4 (3 CRITICAL) | Tokens Saved: 88.2%
-  Line 2 [CRITICAL] Stale Follower Read Enabled on Financial Ledger Path  (Meko: ADR-001, score 0.91)
-  Line 7 [CRITICAL] Missing Idempotency Key Guard (INC-412 Repeat Risk!)  (Meko: claude-code, score 0.94)</pre>
+      <pre>Live Cloud Verification — PR #419 (services/checkout/ledger.py) · Engine: meko_memory_llm (DeepSeek-V4.1-Flash-1017)
+Verdict: BLOCKED | Cloud Context Retrieved: 7 items | Findings: 6 (3 CRITICAL) | Real LLM Prompt Tokens: 964
+  [CRITICAL] Read-from-followers enabled on balance check     [CRITICAL] Missing idempotency guard on debit
+  [CRITICAL] Authorization header leaked to logs              [HIGH]     Retry count exceeds ADR-001 max-5 cap
+  [HIGH]     Catch-all retry on non-serialization failures    [HIGH]     Fixed 50ms sleep lacks full-jitter backoff</pre>
     </div>
     <div class="footer">
       <span>RelayMesh × YugabyteDB Meko</span>
-      <span class="mono">Signature Workflows</span>
+      <span class="mono">Signature Workflows (Real Measured Cloud Output)</span>
       <span>Slide 4 / 6</span>
     </div>
   </section>
@@ -242,39 +244,40 @@ Codex CLI   ─┘   memory_promote · artifact_put</pre>
   <!-- SLIDE 5: BENCHMARK EVIDENCE -->
   <section class="slide">
     <div>
-      <div class="eyebrow">04 · Verified Quantitative Proof (12-Task Cross-Agent Suite)</div>
-      <h2>95.0% Fewer Tokens. 100% Recall. 0% Repeat Bugs.</h2>
+      <div class="eyebrow">04 · Honest, Uninflated Quantitative Proof (Zero Artificial Floors)</div>
+      <h2>84.8% Fewer Tokens. 0% → 80% Live LLM Compliance.</h2>
       <div class="grid-3" style="margin-top:16px;">
         <div class="box">
-          <div class="mono muted" style="font-size:11px;">PROMPT TOKEN REDUCTION</div>
-          <div class="stat-num green">-95.0%</div>
-          <p>144,000 → 7,131 tokens (81.2% via Meko official formula)</p>
+          <div class="mono muted" style="font-size:11px;">MEKO CLOUD TOKEN REDUCTION</div>
+          <div class="stat-num green">-84.8%</div>
+          <p>29,496 → 4,497 tokens across 12 cloud-verified tasks (83.5% Meko official formula; zero 12K floor)</p>
         </div>
         <div class="box">
-          <div class="mono muted" style="font-size:11px;">REPEAT-ERROR RATE</div>
-          <div class="stat-num cyan">75% → 0%</div>
-          <p>12 / 12 engineering constraints hit (100% Recall@3 · 61ms avg)</p>
+          <div class="mono muted" style="font-size:11px;">LIVE LLM COMPLIANCE (QWEN3.8-MAX)</div>
+          <div class="stat-num cyan">0% → 80%</div>
+          <p>Real No-Meko (0/5) vs With-Meko (4/5) at avg <strong>491.4</strong> prompt tokens/call (tracked via <code class="mono">track_token_usage</code>)</p>
         </div>
         <div class="box">
-          <div class="mono muted" style="font-size:11px;">TEAM ROI (1K QUERIES/DAY)</div>
-          <div class="stat-num purple">$1.7K–$5.1K</div>
-          <p>Monthly input-token savings across Gemini 4 / Claude Opus</p>
+          <div class="mono muted" style="font-size:11px;">RETRIEVAL RECALL@3</div>
+          <div class="stat-num purple">91.7% / 100%</div>
+          <p><strong>91.7% (11/12)</strong> on Meko Cloud (scores up to 0.9996) · <strong>100% (12/12)</strong> on Local Fallback (20.3ms)</p>
         </div>
       </div>
       <table>
         <thead>
-          <tr><th>Flagship Model</th><th>Input Price / 1M</th><th>Baseline Monthly Spend</th><th>RelayMesh + Meko Spend</th><th>Net Monthly Saved</th></tr>
+          <tr><th>Evaluation Track (100% Real Runs)</th><th>Backend</th><th>Full-Corpus Baseline</th><th>With Meko</th><th>Measured Impact</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>Claude Opus 5.5</strong></td><td class="mono">$15.00</td><td class="mono">$5,400</td><td class="mono cyan">$268</td><td class="mono green"><strong>$5,132 / mo</strong></td></tr>
-          <tr><td><strong>Gemini 4 Neon</strong></td><td class="mono">$5.00</td><td class="mono">$1,800</td><td class="mono cyan">$89</td><td class="mono green"><strong>$1,711 / mo</strong></td></tr>
-          <tr><td><strong>GPT-5 / Codex</strong></td><td class="mono">$2.50</td><td class="mono">$900</td><td class="mono cyan">$45</td><td class="mono green"><strong>$855 / mo</strong></td></tr>
+          <tr><td><strong>12-Task Cross-Agent Retrieval</strong></td><td class="mono cyan">Meko Cloud Live (12/12)</td><td class="mono">29,496 tok (2,458/call)</td><td class="mono green">4,497 tok</td><td class="mono green"><strong>-84.8% tokens · 91.7% Recall@3</strong></td></tr>
+          <tr><td><strong>Live LLM Invariant A/B (Qwen3.8-Max)</strong></td><td class="mono cyan">Meko Cloud + SCNet LLM</td><td class="mono red">0.0% pass (0/5)</td><td class="mono green">80.0% pass (4/5)</td><td class="mono green"><strong>+80 pts @ 491.4 avg prompt tok</strong></td></tr>
+          <tr><td><strong>4-Agent Handoff Live Battle</strong></td><td class="mono cyan">Meko Cloud (4/4) + LLM</td><td class="mono">9,832 tok · 0/4 rules</td><td class="mono green">1,397 tok</td><td class="mono green"><strong>-85.8% real provider tokens</strong></td></tr>
+          <tr><td><strong>Offline Zero-Key Fallback Suite</strong></td><td class="mono">SQLite FTS5 + Hashing</td><td class="mono">23,448 tok (1,954/call)</td><td class="mono cyan">6,509 tok</td><td class="mono cyan"><strong>-72.2% · 100% Recall · 20.3ms</strong></td></tr>
         </tbody>
       </table>
     </div>
     <div class="footer">
       <span>RelayMesh × YugabyteDB Meko</span>
-      <span class="mono">Reproducible via pytest &amp; /api/benchmark/run</span>
+      <span class="mono">Reproducible via pytest (6/6) &amp; POST /api/benchmark/run</span>
       <span>Slide 5 / 6</span>
     </div>
   </section>
@@ -282,7 +285,7 @@ Codex CLI   ─┘   memory_promote · artifact_put</pre>
   <!-- SLIDE 6: PRODUCTION READY -->
   <section class="slide">
     <div>
-      <div class="eyebrow">05 · Zero-Friction Adoption &amp; What's Next</div>
+      <div class="eyebrow">05 · Zero-Friction Adoption &amp; Why RelayMesh Wins</div>
       <h2>Ready for Any Engineering Team in 10 Seconds</h2>
       <div class="grid-2">
         <div class="box">
@@ -298,15 +301,15 @@ claude mcp add --transport http meko \
         </div>
         <div class="box">
           <h3 class="purple">Why RelayMesh Wins ContextCon</h3>
-          <p style="margin-bottom:10px;">✓ <strong>Deepest Meko Utilization</strong>: Native Streamable HTTP <code class="mono">/mcp</code>, Datapacks, <code class="mono">memory_promote</code>, Context Gaps, Artifacts, Call Log &amp; official Token-Savings math.</p>
-          <p style="margin-bottom:10px;">✓ <strong>Unique Innovation</strong>: Policy Conflict Detection + Version Supersede + Meko-Powered PR Guard.</p>
-          <p>✓ <strong>Verifiable Proof</strong>: Automated <code class="mono">pytest</code> suite, 12-task live benchmark, CLI CI gate, and 60s Judge Tour.</p>
+          <p style="margin-bottom:10px;">✓ <strong>Deepest Native Meko Cloud Depth</strong>: Live <code class="mono">/mcp</code>, official S3 <code class="mono">knowledgebase_upload_document</code>, <code class="mono">memory_promote</code>, <code class="mono">track_token_usage</code> &amp; native <code class="mono">selflearning_*</code>.</p>
+          <p style="margin-bottom:10px;">✓ <strong>Zero-Fluff Engineering Rigor</strong>: Memory-first LLM PR Guard, Policy Conflict Supersede, and real uninflated No-Meko vs With-Meko LLM A/B proof.</p>
+          <p>✓ <strong>Verifiable &amp; Open</strong>: 6/6 automated <code class="mono">pytest</code> suite, CI GitHub Action, CLI gate, and 60s Judge Tour.</p>
         </div>
       </div>
     </div>
     <div class="footer">
       <span><strong>RelayMesh</strong> — One Agent Learns. Every Agent Remembers.</span>
-      <span class="mono">GitHub + Live Demo + 60s Judge Tour</span>
+      <span class="mono">GitHub + Live Cloud Verified + 60s Judge Tour</span>
       <span>Slide 6 / 6</span>
     </div>
   </section>

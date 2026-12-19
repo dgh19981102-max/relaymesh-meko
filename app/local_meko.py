@@ -338,9 +338,10 @@ class LocalMekoEngine:
         return {"datapack_id": dp_id, "agent_id": agent_id, "name": clean}
 
     def get_default_datapack_id(self) -> str:
-        dps = self.datapack_list(limit=1)
-        if dps:
-            return dps[0]["datapack_id"]
+        with self._conn() as conn:
+            row = conn.execute("SELECT datapack_id FROM datapacks ORDER BY rowid ASC LIMIT 1").fetchone()
+        if row:
+            return str(row["datapack_id"])
         created = self.datapack_create("relaymesh-core", "Shared engineering context for heterogeneous coding agents")
         return created["datapack_id"]
 

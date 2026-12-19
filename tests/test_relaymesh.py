@@ -30,6 +30,8 @@ def client() -> TestClient:
     from app.seed_data import seed_if_empty
     import app.main as main_mod
 
+    main_mod.config.meko_mode = "local_engine"
+    main_mod.config.llm_api_key = ""
     main_mod.engine = LocalMekoEngine(os.environ["RELAYMESH_DB_PATH"])
     seed_if_empty(main_mod.engine)
     main_mod.gateway = MekoGateway(main_mod.engine)
@@ -50,7 +52,7 @@ def test_01_mcp_protocol_and_wire_inspector(client: TestClient):
     assert init_res.json()["result"]["serverInfo"]["name"] == "RelayMesh-Meko-Gateway"
 
     tools = {t["name"] for t in client.post("/mcp", json={"jsonrpc": "2.0", "id": "2", "method": "tools/list", "params": {}}).json()["result"]["tools"]}
-    assert {"context_search", "memory_add", "memory_promote", "artifact_put", "datapack_metrics"}.issubset(tools)
+    assert {"context_search", "memory_add", "memory_promote", "artifact_put", "datapack_metrics", "track_token_usage", "selflearning_status"}.issubset(tools)
 
     call_res = client.post(
         "/mcp",
@@ -93,10 +95,14 @@ def test_03_multi_agent_handoff_and_pr_guard(client: TestClient):
     samples = client.get("/api/pr-guard/samples").json()["samples"]
     assert len(samples) == 3
     for sample in samples:
-        pr = client.post("/api/pr-guard/review", json={"filename": sample["filename"], "author_agent": sample["author_agent"], "diff": sample["diff"]})
+        pr = client.post("/api/pr-guard/review", json={"filename": sample["filename"], "author_agent": sample["author_agent"], "diff": sample["diff"], "use_live_llm": False})
         assert pr.status_code == 200
-        assert pr.json()["verdict"] == "BLOCKED"
-        assert pr.json()["total_findings"] >= 2
+        pdata = pr.json()
+        assert pdata["verdict"] == "BLOCKED"
+        assert pdata["total_findings"] >= 2
+        assert pdata["review_engine"] == "offline_rule_fallback"
+        assert pdata["retrieved_context_count"] >= 1
+        assert sample["filename"] in pdata["meko_query"]
 
 
 def test_04_memory_conflict_detection_and_supersede(client: TestClient):
@@ -127,12 +133,19 @@ def test_05_context_gap_self_healing_and_benchmark(client: TestClient):
     assert teach.status_code == 200
     assert teach.json()["after_score"] >= 0.75
 
-    bench = client.post("/api/benchmark/run")
+    sl = client.get("/api/meko/selflearning")
+    assert sl.status_code == 200
+    assert sl.json()["connected"] is False
+
+    bench = client.post("/api/benchmark/run", json={"run_live_llm_ab": False})
     assert bench.status_code == 200
     s = bench.json()["summary"]
     assert s["tasks_evaluated"] == 12
-    assert s["token_reduction_pct"] >= 85.0
+    assert s["raw_corpus_chars"] > 0
+    assert s["token_reduction_pct"] > 50.0
     assert s["recall_at_3_pct"] == 100.0
+    assert "baseline_repeat_error_rate_pct" not in s
+    assert s["live_llm_ab"]["executed"] is False
     assert len(s["model_roi"]) == 3
 
 
