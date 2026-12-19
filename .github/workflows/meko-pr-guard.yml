@@ -1,0 +1,40 @@
+# RelayMesh + YugabyteDB Meko PR Guard — GitHub Actions CI Template
+# Drop this workflow into any repository to gate Pull Requests against your team's shared Meko Datapack.
+name: RelayMesh Meko PR Guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  meko-pr-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install RelayMesh dependencies
+        run: pip install -r requirements.txt
+
+      - name: Extract PR Diff
+        run: git diff origin/${{ github.base_ref }}...HEAD > pr.diff
+
+      - name: Start RelayMesh Gateway (connected to Meko Cloud)
+        env:
+          MEKO_MODE: meko_cloud
+          MEKO_MCP_URL: https://mcp.mekodata.ai/mcp
+          MEKO_API_KEY: ${{ secrets.MEKO_API_KEY }}
+          MEKO_DATAPACK_ID: ${{ secrets.MEKO_DATAPACK_ID }}
+        run: |
+          python run.py &
+          sleep 3
+
+      - name: Run Meko-Powered PR Guard Gate
+        run: python relaymesh_cli.py guard --file "pull_request.diff" --diff-file pr.diff
