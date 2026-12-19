@@ -195,11 +195,11 @@ async def _run_memory_driven_llm_review(
 
     system_prompt = (
         "You are RelayMesh Meko PR Guard. Review the PR diff strictly against the retrieved YugabyteDB Meko "
-        "team memories and ADRs below. Return ONLY valid compact JSON (no markdown commentary) with this schema:\n"
+        "team memories and ADRs below. Keep reasoning concise and return ONLY valid compact JSON with this schema:\n"
         '{"verdict":"BLOCKED|WARN|APPROVED","findings":[{"severity":"CRITICAL|HIGH|MEDIUM","line":1,'
-        '"code":"exact line","title":"short title","explanation":"why it violates Meko memory",'
-        '"fix_hint":"concise fix","cited_source":"source label from Meko context"}],'
-        '"safe_patch":"concise corrected code (<=18 lines)"}'
+        '"code":"exact line","title":"short title","explanation":"1 concise sentence citing Meko memory",'
+        '"fix_hint":"short fix","cited_source":"source label from Meko context"}],'
+        '"safe_patch":"concise corrected code (<=12 lines)"}'
     )
     user_prompt = (
         f"File: {filename}\n\n"
@@ -215,7 +215,7 @@ async def _run_memory_driven_llm_review(
                 json={
                     "model": config.llm_model,
                     "temperature": 0.1,
-                    "max_tokens": 6000,
+                    "max_tokens": 8192,
                     "response_format": {"type": "json_object"},
                     "messages": [
                         {"role": "system", "content": system_prompt},

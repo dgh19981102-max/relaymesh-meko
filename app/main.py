@@ -218,7 +218,8 @@ async def api_update_settings(req: SettingsUpdate) -> dict[str, Any]:
     config.meko_mcp_url = req.meko_mcp_url.strip() or "https://mcp.mekodata.ai/mcp"
     if req.meko_api_key.strip():
         config.meko_api_key = req.meko_api_key.strip()
-    config.meko_datapack_id = req.meko_datapack_id.strip()
+    if req.meko_datapack_id.strip():
+        config.meko_datapack_id = req.meko_datapack_id.strip()
     config.llm_base_url = req.llm_base_url.strip() or "https://api.scnet.ai/api/llm/v1"
     if req.llm_api_key.strip():
         config.llm_api_key = req.llm_api_key.strip()

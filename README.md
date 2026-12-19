@@ -131,4 +131,4 @@ Measured live against `https://mcp.mekodata.ai/mcp` (`Meko MCP v3.2.4`, 8 ADR do
 ---
 
 ## 5. Demo Video
-* **Demo Video Link (2m 27s, 1080p narrated live walkthrough)**: https://youtu.be/aTM6IVpzn0U
+* **Demo Video Link (2m 29s, 1080p live Meko Cloud + LLM walkthrough)**: https://youtu.be/qONTw7LARIg
