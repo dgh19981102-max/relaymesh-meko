@@ -119,4 +119,4 @@ pytest -v
 ---
 
 ## 5. Demo Video
-* **Demo Video Link**: *(Add unlisted/public YouTube demo link before HackerEarth submission)*
+* **Demo Video Link (2m 27s, 1080p narrated live walkthrough)**: https://youtu.be/aTM6IVpzn0U
