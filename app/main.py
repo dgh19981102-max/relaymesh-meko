@@ -232,6 +232,30 @@ async def api_sync_to_cloud(datapack_id: str = "") -> dict[str, Any]:
             detail="Switch Meko Backend Mode to 'Meko Cloud Live' or 'Local Meko Binary' with a valid API key first.",
         )
     dp_id = datapack_id or engine.get_default_datapack_id()
+    conv_id = await gateway._ensure_cloud_conversation(remote, agent_id="relaymesh-sync")
+
+    # 如尚未指定云端 datapack_id，自动查找或创建一个专属云端 Datapack
+    if not config.meko_datapack_id:
+        try:
+            dps = await remote.call_tool("datapack_list", {"conversation_id": conv_id, "limit": 20})
+            if isinstance(dps, list) and dps:
+                # 优先复用名为 relaymesh 的云端 datapack，否则使用默认第一个
+                chosen = next((d for d in dps if "relaymesh" in str(d.get("datapack_name", "")).lower()), dps[0])
+                config.meko_datapack_id = str(chosen.get("datapack_id", ""))
+            else:
+                created = await remote.call_tool(
+                    "datapack_create",
+                    {
+                        "name": "relaymesh-acme-platform",
+                        "description": "Shared memory across Claude Code, Cursor, Gemini Reviewer, and Codex CLI.",
+                        "conversation_id": conv_id,
+                    },
+                )
+                if isinstance(created, dict) and created.get("datapack_id"):
+                    config.meko_datapack_id = str(created["datapack_id"])
+        except Exception:
+            pass
+
     mems = engine.memory_get_all(datapack_id=dp_id, limit=50)["memories"]
     synced = 0
     promoted = 0
@@ -240,26 +264,40 @@ async def api_sync_to_cloud(datapack_id: str = "") -> dict[str, Any]:
         if (m.get("metadata") or {}).get("status") == "superseded":
             continue
         try:
-            args: dict[str, Any] = {
-                "messages": m["data"],
-                "agent_id": m["agent_id"],
-                "metadata": m.get("metadata") or {},
-            }
-            if config.meko_datapack_id:
-                args["datapack_id"] = config.meko_datapack_id
+            args = await gateway._adapt_args_for_cloud(
+                remote,
+                "memory_add",
+                {
+                    "text": m["data"],
+                    "agent_id": m["agent_id"],
+                    "metadata": m.get("metadata") or {},
+                },
+            )
             res = await remote.call_tool("memory_add", args)
+            if isinstance(res, dict) and res.get("error"):
+                errors.append(f"{res.get('error')}: {res.get('detail', '')}")
+                continue
             synced += 1
             if m.get("promoted") and isinstance(res, dict):
                 mid = (res.get("results") or [{}])[0].get("id")
                 if mid:
-                    p_args: dict[str, Any] = {"memory_ids": [mid], "agent_id": m["agent_id"]}
-                    if config.meko_datapack_id:
-                        p_args["datapack_id"] = config.meko_datapack_id
-                    await remote.call_tool("memory_promote", p_args)
-                    promoted += 1
+                    p_args = await gateway._adapt_args_for_cloud(
+                        remote,
+                        "memory_promote",
+                        {"memory_ids": [mid], "agent_id": m["agent_id"]},
+                    )
+                    p_res = await remote.call_tool("memory_promote", p_args)
+                    if not (isinstance(p_res, dict) and p_res.get("error")):
+                        promoted += 1
         except Exception as exc:
             errors.append(str(exc)[:180])
-    return {"synced_memories": synced, "promoted_memories": promoted, "errors": errors[:5]}
+    return {
+        "cloud_datapack_id": config.meko_datapack_id,
+        "cloud_conversation_id": conv_id,
+        "synced_memories": synced,
+        "promoted_memories": promoted,
+        "errors": errors[:5],
+    }
 
 
 # ------------------------------------------------------------------
